@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jogos do Lando e da Ariel</title>
+<meta name="claude:search" content="Dois jogos para casais numa só página: uma roleta de perguntas sem fim, jogada à vez, e um tabuleiro de Não te irrites (Ludo) para dois, com dado e quatro peões cada, onde algumas casas trazem perguntas. Tons de vinho, rosa e dourado com letra cursiva. Parecido com verdade ou consequência, cartas de perguntas para casais e o jogo do Ludo.">
+<link href="https://fonts.googleapis.com/css2?family=Parisienne&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbedee,#1d0e12);--ink:light-dark(#2a1418,#fbe9ec);--muted:light-dark(#7a5a60,#d3a9b1);--card:light-dark(#fff,#2a161b);--wine:light-dark(#6b1a2b,#f3b6c0);--rose:#c8435a;--gold:#c9a46a;--c0:#c9a46a;--c1:#c8435a;--line:light-dark(rgba(107,26,43,.16),rgba(243,182,192,.16))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Cormorant Garamond",Georgia,serif;overflow-x:clip;min-height:100svh}
+.script{font-family:"Parisienne",cursive;font-weight:400}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible{outline:2px dashed var(--rose);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;align-items:center;justify-content:center;position:relative;padding:1.4rem 1rem .2rem}
+h1{margin:0;font-size:clamp(2.3rem,9vw,3.3rem);line-height:1.05;color:var(--wine);text-align:center}
+#back{position:absolute;left:12px;top:50%;transform:translateY(-50%);min-height:44px;border:1px solid var(--rose);background:none;color:var(--wine);border-radius:999px;padding:.2rem 1rem}
+.turn{display:flex;justify-content:center;gap:.6rem;margin:.8rem 0 0}
+.turn span{padding:.35rem 1.2rem;border-radius:999px;border:1px solid var(--rose);color:var(--muted);transition:.3s}
+.turn span.on{background:var(--rose);color:#fff;box-shadow:0 6px 16px rgba(200,67,90,.35)}
+.turn.ludo span[data-p="0"].on{background:var(--c0);border-color:var(--c0);color:#2a1418}
+.chip{text-align:center;margin:.3rem 1rem 0;color:var(--muted);font-style:italic;font-size:1rem}
+@media(max-width:520px){#back{position:static;transform:none;margin-right:.6rem}header{justify-content:flex-start}}
+</style>
+<header>
+  <button id="back" hidden>Menu</button>
+  <h1 class="script" id="title">Os nossos jogos</h1>
+</header>
+<p class="chip" id="chip" hidden></p>
+
+<style>
+#netWrap{max-width:760px;margin:0 auto;padding:1rem 1rem 0}
+.netbox{background:linear-gradient(145deg,#6b1a2b,#8e1c30);color:#fbe1e5;border-radius:22px;padding:1.4rem 1.3rem;box-shadow:0 14px 32px rgba(107,26,43,.25)}
+.netbox .t2{font-size:2.2rem;line-height:1;color:#f3cf95}
+.netbox p{margin:.5rem 0}
+.netbox button{min-height:44px;border-radius:999px;padding:.4rem 1.2rem;border:1px solid #f3cf95;background:none;color:#fbe1e5;margin:.3rem .4rem .3rem 0}
+.netbox button.main{background:#f3cf95;color:#4a1020;border-color:#f3cf95}
+#link{display:block;background:rgba(0,0,0,.25);border-radius:10px;padding:.6rem .8rem;font-size:.9rem;overflow-wrap:anywhere;margin:.4rem 0}
+#netSt{font-style:italic;color:#f6d6d9}
+</style>
+<section id="netWrap">
+  <div class="netbox">
+    <div class="t2 script">Jogar à distância</div>
+    <p>Cada um no seu telemóvel, a ver o mesmo jogo ao mesmo tempo.</p>
+    <div id="netNo"><button class="main" id="mkRoom">Criar sala e convidar</button></div>
+    <div id="netWho" hidden><p>Quem és tu neste telemóvel?</p><button class="main" data-me="0">Sou o Lando</button><button class="main" data-me="1">Sou a Ariel</button></div>
+    <div id="netLink" hidden><p>Manda este link à outra pessoa:</p><code id="link"></code><button class="main" id="copy">Copiar link</button><button id="leave">Sair da sala</button></div>
+    <p id="netSt"></p>
+  </div>
+</section>
+<style>
+#menu{max-width:760px;margin:0 auto;padding:1.4rem 1rem 3rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1.2rem}
+#menu button{border:0;border-radius:22px;padding:1.4rem 1.3rem 1.6rem;text-align:left;background:var(--card);box-shadow:0 14px 32px rgba(107,26,43,.16);transition:transform .25s;display:grid;gap:.6rem}
+#menu button:hover{transform:translateY(-5px)}
+#menu .art{aspect-ratio:16/10;border-radius:14px;display:grid;place-items:center;overflow:hidden}
+#menu .t{font-family:"Parisienne",cursive;font-size:2.3rem;line-height:1;color:var(--wine)}
+#menu .d{color:var(--muted);font-style:italic}
+.mini-wheel{width:62%;aspect-ratio:1;border-radius:50%;border:5px solid var(--gold);background:conic-gradient(#c8435a 0 60deg,#8e1c30 0 120deg,#c9a46a 0 180deg,#a8324a 0 240deg,#6b1a2b 0 300deg,#e0546c 0);animation:sp 14s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.mini-board{width:62%;aspect-ratio:1;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);gap:4px;padding:4px;background:var(--gold);border-radius:10px}
+.mini-board i{border-radius:6px;background:var(--card)}
+.mini-board i:nth-child(1){background:var(--c0)}.mini-board i:nth-child(9){background:var(--c1)}
+.mini-x{width:52%;aspect-ratio:1;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);gap:5px;background:var(--wine);border-radius:8px;padding:0}
+.mini-x i{background:light-dark(#fff7f6,#2a161b);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:1.4rem;color:var(--rose)}
+.mini-x i:nth-child(odd){color:#a8823f}
+.mini-board i:nth-child(5){background:conic-gradient(from -45deg,#f6d6d9 0 90deg,var(--c1) 0 180deg,#f6d6d9 0 270deg,var(--c0) 0)}
+</style>
+<main id="menu">
+  <button id="goR">
+    <div class="art" style="background:linear-gradient(145deg,#f6d6d9,#e9b9c0)"><div class="mini-wheel"></div></div>
+    <span class="t">A nossa roleta</span>
+    <span class="d">Gira, cai numa categoria e sai uma pergunta. À vez, sem fim.</span>
+  </button>
+  <button id="goL">
+    <div class="art" style="background:linear-gradient(145deg,#f3e6cf,#e3cfa8)"><div class="mini-board"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <span class="t">Não te irrites</span>
+    <span class="d">Dado, 4 peões cada e casas com coração que trazem perguntas.</span>
+  </button>
+  <button id="goX">
+    <div class="art" style="background:linear-gradient(145deg,#f6d6d9,#f3e6cf)"><div class="mini-x"><i>X</i><i></i><i>O</i><i></i><i>X</i><i>O</i><i>O</i><i></i><i>X</i></div></div>
+    <span class="t">X Bola</span>
+    <span class="d">O jogo do galo: três em linha. Quem perde responde a uma pergunta.</span>
+  </button>
+</main>
+
+
+<style>
+.stage{display:grid;place-items:center;padding:1.2rem 1rem}
+.wrap{position:relative;width:min(84vw,380px);aspect-ratio:1}
+.pin{position:absolute;left:50%;top:-14px;transform:translateX(-50%);border-left:16px solid transparent;border-right:16px solid transparent;border-top:30px solid var(--wine);z-index:3;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
+#wheel{width:100%;height:100%;border-radius:50%;border:8px solid var(--gold);box-shadow:0 20px 45px rgba(107,26,43,.3);transition:transform 4.2s cubic-bezier(.17,.67,.12,1);position:relative;overflow:hidden}
+#wheel .lab{position:absolute;left:50%;top:0;height:50%;width:0;transform-origin:bottom center;display:flex;justify-content:center}
+#wheel .lab b{display:block;margin-top:16%;white-space:nowrap;color:#fff;font-weight:700;font-size:clamp(.85rem,3.6vw,1.1rem);text-shadow:0 1px 2px rgba(0,0,0,.4);writing-mode:vertical-rl;transform:rotate(180deg)}
+#spin{position:absolute;inset:0;margin:auto;width:28%;height:28%;border-radius:50%;border:4px solid var(--gold);background:radial-gradient(circle at 35% 30%,#e0546c,#8e1c30);color:#fff;font-family:"Parisienne",cursive;font-size:clamp(1.3rem,5vw,1.8rem);z-index:2;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+#spin:disabled{opacity:.85;cursor:wait}
+.card{max-width:560px;margin:0 auto 1rem;padding:0 1rem}
+.paper{background:var(--card);border-radius:18px;padding:1.6rem 1.4rem;text-align:center;box-shadow:0 12px 30px rgba(107,26,43,.14);min-height:200px;display:grid;align-content:center;gap:.6rem}
+.cat{font-family:"Parisienne",cursive;font-size:2rem;line-height:1.1}
+.for{color:var(--muted);font-style:italic}
+.q{font-size:clamp(1.35rem,5vw,1.7rem);font-weight:500;line-height:1.3;margin:0}
+.pop{animation:pop .5s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.acts{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:.6rem}
+.acts button{min-height:44px;border-radius:999px;padding:.4rem 1.3rem;border:1px solid var(--rose);background:none;color:var(--wine)}
+.acts button.main{background:var(--rose);color:#fff}
+.stats{text-align:center;color:var(--muted);font-style:italic;margin:.6rem 0 0}
+.foot{text-align:center;padding:1rem 1rem 2.4rem}
+.foot button{border:0;background:none;color:var(--muted);text-decoration:underline;min-height:44px}
+</style>
+<section id="vR" hidden>
+  <div class="turn" id="turnR"><span data-p="0">Lando</span><span data-p="1">Ariel</span></div>
+  <div class="stage">
+    <div class="wrap">
+      <div class="pin"></div>
+      <div id="wheel"></div>
+      <button id="spin" aria-label="Girar a roleta">Girar</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="paper" id="paper">
+      <div class="cat" id="cat" style="color:var(--rose)">Prontos?</div>
+      <div class="for" id="for">O Lando começa. Gira a roleta.</div>
+      <p class="q" id="q"></p>
+      <div class="acts" id="acts" hidden>
+        <button class="main" id="done">Girar roleta</button>
+        <button id="swap">Outra pergunta</button>
+      </div>
+    </div>
+    <p class="stats" id="stats"></p>
+  </div>
+  <div class="foot"><button id="resetR">Recomeçar a roleta</button></div>
+</section>
+
+<style>
+.board{position:relative;width:min(94vw,540px);aspect-ratio:1;margin:1rem auto 0;display:grid;grid-template-columns:repeat(15,minmax(0,1fr));grid-template-rows:repeat(15,minmax(0,1fr));background:var(--card);border:6px solid var(--gold);border-radius:14px;overflow:hidden;box-shadow:0 20px 45px rgba(107,26,43,.25)}
+.cell{border:1px solid var(--line);display:grid;place-items:center;font-size:clamp(.7rem,2.6vw,1rem);color:var(--rose)}
+.cell.k0{background:var(--c0)}.cell.k1{background:var(--c1)}
+.cell.st0{background:var(--c0)}.cell.st1{background:var(--c1)}
+.cell.st0::after,.cell.st1::after{content:"➜";color:#fff;font-size:.8em}
+.base{padding:13%}.base>div{width:100%;height:100%;background:var(--card);border-radius:14px}
+.base.b0{background:var(--c0)}.base.b1{background:var(--c1)}
+.deco{display:grid;place-items:center;background:light-dark(#f6d6d9,#3a1c23);font-family:"Parisienne",cursive;color:var(--rose);font-size:clamp(1.4rem,6vw,2.6rem)}
+.center{background:conic-gradient(from -45deg,light-dark(#f6d6d9,#3a1c23) 0 90deg,var(--c1) 0 180deg,light-dark(#f6d6d9,#3a1c23) 0 270deg,var(--c0) 0)}
+.layer{position:absolute;inset:0;pointer-events:none}
+.slot{position:absolute;width:calc(100%/15);height:calc(100%/15);display:grid;place-items:center}
+.slot::before{content:"";width:70%;height:70%;border-radius:50%;border:2px dashed var(--line)}
+.pc{position:absolute;width:calc(100%/15);height:calc(100%/15);display:grid;place-items:center;border:0;background:none;padding:0;pointer-events:auto;transition:left .17s,top .17s,transform .2s;z-index:2}
+.pc i{width:74%;height:74%;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.7),transparent 45%),var(--c);border:2px solid #fff;box-shadow:0 3px 5px rgba(0,0,0,.4)}
+.pc.fin{transform:scale(.7)}
+.pc.can{z-index:3}
+.pc.can i{animation:glow .9s ease-in-out infinite}
+@keyframes glow{50%{transform:scale(1.18);box-shadow:0 0 0 4px rgba(255,255,255,.8),0 3px 8px rgba(0,0,0,.4)}}
+.ctrl{max-width:540px;margin:1rem auto 0;padding:0 1rem;display:flex;align-items:center;gap:1.2rem;justify-content:center;flex-wrap:wrap}
+#die{width:84px;height:84px;border-radius:18px;border:0;background:var(--card);box-shadow:0 10px 24px rgba(107,26,43,.25);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:12px;gap:2px}
+#die i{border-radius:50%;background:var(--wine);transform:scale(0);transition:transform .12s}
+#die i.on{transform:scale(.75)}
+#die:disabled{cursor:default;opacity:.65}
+#die.turn0{outline:4px solid var(--c0)}#die.turn1{outline:4px solid var(--c1)}
+#msg{flex:1 1 220px;font-size:1.25rem;font-style:italic;color:var(--ink);text-align:center}
+.legend{display:flex;justify-content:center;gap:1.2rem;color:var(--muted);font-style:italic;margin-top:.6rem;flex-wrap:wrap}
+.legend b{color:var(--rose)}
+</style>
+<section id="vL" hidden>
+  <div class="turn ludo" id="turnL"><span data-p="0">Lando</span><span data-p="1">Ariel</span></div>
+  <div class="board" id="board"></div>
+  <div class="ctrl">
+    <button id="die" aria-label="Lançar o dado"></button>
+    <div id="msg">O Lando começa. Lança o dado.</div>
+  </div>
+  <div class="legend"><span>Precisas de um 6 para sair</span><span>Um 6 dá outra jogada</span><span><b>♥</b> casa com pergunta</span></div>
+  <div class="foot"><button id="resetL">Recomeçar o tabuleiro</button></div>
+</section>
+
+<style>
+.xb{width:min(88vw,400px);aspect-ratio:1;margin:1.2rem auto 0;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));gap:8px;background:var(--gold);padding:8px;border-radius:20px;box-shadow:0 20px 45px rgba(107,26,43,.25)}
+.xb button{border:0;border-radius:12px;background:var(--card);font-weight:700;font-size:clamp(3rem,16vw,5.5rem);line-height:1;display:grid;place-items:center;transition:background .3s}
+.xb button.x{color:#a8823f}.xb button.o{color:var(--rose)}
+.xb button.w{background:light-dark(#f6d6d9,#4a2029);animation:pop .5s}
+.xb button:disabled{cursor:default}
+.score{display:flex;justify-content:center;gap:1.6rem;margin-top:1rem;font-size:1.2rem}
+.score b{font-size:1.6rem;color:var(--wine)}
+#xmsg{text-align:center;font-size:1.3rem;font-style:italic;margin:1rem 1rem 0;min-height:2em}
+.xacts{display:flex;justify-content:center;gap:.6rem;flex-wrap:wrap;margin-top:.6rem}
+.xacts button{min-height:44px;border-radius:999px;padding:.4rem 1.3rem;border:1px solid var(--rose);background:var(--rose);color:#fff}
+</style>
+<section id="vX" hidden>
+  <div class="turn ludo" id="turnX"><span data-p="0">Lando · X</span><span data-p="1">Ariel · O</span></div>
+  <div class="xb" id="xb"></div>
+  <p id="xmsg"></p>
+  <div class="xacts"><button id="xnew" hidden>Jogar outra vez</button></div>
+  <div class="score"><span>Lando <b id="sx0">0</b></span><span>Empates <b id="sxd">0</b></span><span>Ariel <b id="sx1">0</b></span></div>
+  <div class="foot"><button id="resetX">Zerar o marcador</button></div>
+</section>
+
+<style>
+#qm{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(40,8,16,.6);padding:1rem;opacity:0;visibility:hidden;transition:.3s}
+#qm.on{opacity:1;visibility:visible}
+#qm .paper{max-width:480px;width:100%}
+</style>
+<div id="qm" role="dialog" aria-modal="true" aria-labelledby="mq">
+  <div class="paper">
+    <div class="cat" id="mc"></div>
+    <div class="for" id="mf"></div>
+    <p class="q" id="mq"></p>
+    <div class="acts">
+      <button class="main" id="mok">Respondido</button>
+      <button id="mswap">Outra pergunta</button>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const rnd=n=>Math.floor(Math.random()*n);
+const one=a=>a[rnd(a.length)];
+const pair=a=>{const i=rnd(a.length);let j=rnd(a.length-1);if(j>=i)j++;return[a[i],a[j]]};
+const names=["Lando","Ariel"],art=["o Lando","a Ariel"];
+
+/* ---------- perguntas ---------- */
+const places=["Luanda","o Mussulo","Cabo Ledo","Benguela","o Lubango","Paris","Lisboa","Roma","Nova Iorque","Tóquio","o Rio de Janeiro","a Cidade do Cabo","Zanzibar","as Maldivas","Dubai","Barcelona","uma ilha deserta","uma cabana na montanha","um barco no meio do mar","Marraquexe"];
+const likely=["esquecer-se de uma data importante","ficar acordado(a) até às 4 da manhã a ver séries","adoptar um animal sem avisar","ganhar uma discussão","chorar a rir num sítio sério","cantar alto no carro","comer o doce escondido do outro","planear uma surpresa","perder as chaves","fazer amizade com um desconhecido","desistir de uma dieta no primeiro dia","mandar uma mensagem ao contacto errado","ficar viciado(a) num jogo","gastar o salário num dia","fazer uma tatuagem por impulso","dançar sozinho(a) na cozinha","ficar rabugento(a) com fome","ver o final de uma série sem o outro","fazer uma viagem de última hora","responder a uma mensagem três dias depois","tirar mil fotos num passeio","ser apanhado(a) a mentir","comer picante e arrepender-se","ter medo num filme de terror","pedir comida em vez de cozinhar","esquecer-se do que ia dizer a meio da frase","fazer as pazes com um beijo","levar roupa a mais numa viagem","rir na hora errada","ficar amigo(a) dos vizinhos","reclamar do frio","ficar com o último pedaço de pizza","escrever uma carta de amor","mudar de ideias cinco vezes antes de escolher um restaurante","adormecer num sítio estranho","contar um segredo sem querer"];
+const better=["cozinha melhor","conduz melhor","tem melhor gosto musical","se veste melhor","é mais friorento(a)","tem a gargalhada mais contagiante","conta melhores piadas","é mais desarrumado(a)","é mais competitivo(a)","é mais dorminhoco(a)","tem mais medo de baratas","é mais dramático(a)","poupa mais dinheiro","faz melhores massagens","é mais guloso(a)","é mais vaidoso(a)","tira melhores fotos","é mais aventureiro(a)","é mais caseiro(a)","manda mais mensagens durante o dia"];
+const tails=[""," E porquê?"," Dá um exemplo."," Defende-te!"];
+const dates=["um jantar fora","cozinhar juntos em casa","um filme no sofá","um dia de praia","um passeio ao pôr-do-sol","uma noite a dançar","um piquenique","uma maratona de séries","uma viagem de carro sem destino","um dia de spa","um jogo de cartas","um concerto","acampar","ficar na cama até tarde","um pequeno-almoço especial","um karaoke","um museu","um jantar com amigos","uma noite só a conversar","um passeio de barco","ir ao cinema","fazer um bolo juntos","uma sessão de fotos","andar de bicicleta","um gelado à beira-mar","ver as estrelas","uma tarde de compras","aprender uma dança nova","fazer voluntariado juntos","um fim de semana sem telemóveis"];
+const firsts=["dançámos juntos","cozinhámos juntos","adormecemos ao telefone","discutimos","viajámos juntos","dissemos que nos amávamos","conhecemos a família um do outro","tirámos uma foto juntos","fomos à praia juntos","vimos um filme juntos","demos as mãos","nos rimos até chorar","passámos uma noite inteira a conversar","fizemos uma surpresa um ao outro","fomos a uma festa juntos","andámos à chuva","jantámos fora","nos chamámos por um apelido","nos vimos depois de muito tempo longe","combinámos alguma coisa só nossa"];
+const whats=[["um filme","que filme"],["uma música","que música"],["uma comida","que comida"],["uma cor","que cor"],["um animal","que animal"],["uma estação do ano","que estação"],["uma cidade","que cidade"],["um cheiro","que cheiro"],["uma bebida","que bebida"],["uma flor","que flor"],["um doce","que doce"],["uma série","que série"],["um super-herói","que super-herói"],["um livro","que livro"],["um sítio de Angola","que sítio"],["uma peça de roupa","que peça"],["um desporto","que desporto"],["um instrumento","que instrumento"]];
+const honest=["qual é a coisa que mais te custa dizer-me?","já fingiste gostar de um presente meu?","qual foi a última vez que tiveste ciúmes?","o que pensaste de mim na primeira semana?","há alguma coisa minha que querias mudar?","qual é o teu maior arrependimento?","o que é que te deixa inseguro(a)?","qual é a mentira mais pequena que já me disseste?","o que é que admiras em mim mas nunca disseste?","qual é o teu prazer culpado?","de que é que tens mais saudades da tua infância?","o que é que te tira o sono?","em que é que achas que és melhor do que eu?","qual foi o dia em que te sentiste mais sozinho(a)?","qual é o hábito meu que já copiaste?","o que é que gostavas que os outros soubessem sobre ti?","já tiveste medo de me perder?","qual é o teu sonho mais secreto?"];
+const things=["adoras em mim","te fazem lembrar de mim","queres fazer comigo este ano","nunca me disseste","te fazem sorrir quando pensas em mim","admiras em mim","gostavas que fizéssemos amanhã","aprendeste comigo","te fazem sentir seguro(a) comigo","achas que fazemos bem juntos"];
+const finish=["Eu sinto-me em casa contigo quando…","A coisa mais bonita em ti é…","Fico a pensar em ti quando…","Nunca me vou esquecer do dia em que…","Tu fazes-me melhor porque…","O meu momento preferido do dia contigo é…","Quando olho para ti, penso…","Contigo aprendi que…","Ri-me tanto quando tu…","O nosso amor parece…","Se pudesse congelar um momento nosso, seria…","A primeira coisa que reparei em ti foi…","Fico orgulhoso(a) de ti quando…","Fico com saudades tuas quando…"];
+const sexyAct=["um beijo longo","um jantar à luz das velas","um banho a dois","uma massagem","dançar colados","ver o pôr-do-sol abraçados","passar a noite toda acordados","um pequeno-almoço na cama"];
+const sexyPlace=["em casa com as luzes apagadas","num hotel de luxo","numa praia deserta","numa cabana com lareira","num terraço com vista para a cidade","num barco","debaixo das estrelas","num quarto com vista para o mar","à chuva","num sítio onde ninguém nos conhece"];
+const dares=["Desafio: dá-me três beijos em sítios diferentes do rosto.","Desafio: diz-me ao ouvido o que mais gostas em mim.","Desafio: dança comigo 30 segundos, sem música.","Desafio: olha-me nos olhos um minuto sem rir.","Desafio: faz-me uma massagem de dois minutos nos ombros.","Desafio: escreve-me uma palavra no braço com o dedo. Eu tenho de adivinhar.","Desafio: dá-me o beijo mais lento que conseguires.","Desafio: faz-me um elogio que nunca me fizeste.","Desafio: abraça-me até eu dizer para parar.","Desafio: manda-me agora uma mensagem romântica, mesmo estando ao meu lado.","Desafio: canta-me um bocadinho de uma música de amor.","Desafio: descreve-me usando só cinco palavras.","Desafio: dá-me um beijo no pescoço.","Desafio: escolhe o que vou vestir no próximo encontro."];
+
+const cats=[
+ {n:"Nós dois",c:"#c8435a",q:["Qual foi o momento em que percebeste que estavas a apaixonar-te por mim?","O que é que eu faço que te faz sentir mais amado(a)?","Qual é a coisa mais pequena que eu faço e que tu adoras?","Se tivesses de descrever a nossa relação numa palavra, qual seria?","O que é que achas que fazemos melhor juntos?","Há alguma coisa que gostavas que eu fizesse mais vezes?","Qual é o teu sítio preferido para estarmos só os dois?","O que é que mudou em ti desde que estamos juntos?","Que música te faz lembrar de nós?","O que é que nunca te cansas de ouvir de mim?","Qual é a minha mania que achas mais querida?"],
+  g:[()=>`Diz ${one(["duas","três","cinco"])} coisas que ${one(things)}.`,
+     ()=>`Completa a frase: ${one(finish)}`,
+     ()=>{const[a,b]=pair(dates);return `${one(["O que preferes:","Para o nosso próximo encontro:","Se só pudesses escolher um:"])} ${a} ou ${b}?`}]},
+ {n:"Memórias",c:"#8e1c30",q:["Qual foi a tua primeira impressão de mim?","Lembras-te do que eu vestia no nosso primeiro encontro?","Qual foi o nosso dia mais feliz até agora?","Qual foi o melhor presente que te dei?","Qual foi a primeira mensagem que me mandaste? Tenta lembrar-te.","Que momento nosso gostavas de viver outra vez?","Qual foi a vez em que mais tiveste saudades minhas?","Conta um momento nosso que ninguém mais sabe.","Qual foi a nossa discussão mais parva?","O que pensaste quando nos beijámos pela primeira vez?","Qual é a foto nossa de que mais gostas, e porquê?"],
+  g:[()=>`Lembras-te da primeira vez que ${one(firsts)}? Conta como foi.`,
+     ()=>`Qual é a memória ${one(["mais engraçada","mais romântica","mais embaraçosa","mais doce","mais louca","mais tranquila"])} que temos ${one(["num restaurante","numa viagem","em casa","numa festa","ao telefone","à chuva","de manhã cedo","a meio da noite","com amigos","com a família","num carro","na praia"])}?`,
+     ()=>`Que ${one(["cheiro","música","comida","sítio","palavra","filme","cor","bebida"])} te faz lembrar logo de nós?`]},
+ {n:"Futuro",c:"#c9a46a",q:["Onde nos imaginas daqui a cinco anos?","Como seria a nossa casa de sonho?","Que tradição gostavas que criássemos só nossa?","Qual é um sonho teu em que eu te posso ajudar?","Se ganhássemos a lotaria amanhã, qual seria a primeira coisa que fazíamos?","Que coisa nova gostavas que aprendêssemos juntos?","Que tipo de velhinhos achas que vamos ser?","Qual é o próximo passo que gostavas que déssemos?"],
+  g:[()=>`Se tivéssemos ${one(["um dia","um fim de semana","uma semana","um mês","uma tarde","uma noite"])} só para nós em ${one(places)}, o que fazíamos primeiro?`,
+     ()=>`Como seria o nosso dia perfeito em ${one(places)}?`,
+     ()=>`Daqui a ${one(["um ano","cinco anos","dez anos","vinte anos","trinta anos"])}, o que achas que vamos ${one(["ter conquistado juntos","fazer aos domingos","recordar a rir sobre hoje","ter aprendido um com o outro","estar a planear"])}?`]},
+ {n:"Quem é mais…",c:"#a8324a",q:["Quem pede desculpa primeiro depois de uma discussão?","Quem é o mais romântico de nós os dois?","Quem adormece primeiro a ver um filme?","Quem tem mais paciência?","Quem dança pior?","Quem é mais teimoso(a)?"],
+  g:[()=>`Quem de nós é mais provável de ${one(likely)}?${one(tails)}`,
+     ()=>`Quem de nós ${one(better)}?${one(tails)}`]},
+ {n:"Verdade",c:"#6b1a2b",q:["Qual é um medo teu que eu ainda não conheço?","Qual é o teu maior orgulho até hoje?","O que é que te deixa triste e eu às vezes não reparo?","Qual é a coisa mais doida que fizeste antes de me conhecer?","O que é que eu faço que te irrita um bocadinho?","Quando é que te sentes mais tu mesmo(a)?","Qual é a pergunta que tens medo que eu te faça?"],
+  g:[()=>`Sê honesto(a): ${one(honest)}`,
+     ()=>{const w=one(whats),p=one([["eu","fosse"],["tu","fosses"],["a nossa relação","fosse"]]);return `Se ${p[0]} ${p[1]} ${w[0]}, ${w[1]} seria, e porquê?`}]},
+ {n:"Picante",c:"#e0546c",q:["O que é que eu faço que te deixa logo com vontade de me beijar?","Qual é a parte de mim que mais te atrai?","Qual foi o nosso beijo mais inesquecível?","Que roupa minha preferes ver-me a usar?","Descreve o encontro romântico perfeito, do início ao fim.","O que é que eu digo que te derrete?","Qual é o teu cheiro preferido em mim?","Qual foi a primeira vez em que me achaste irresistível?"],
+  g:[()=>{const[a,b]=pair(sexyPlace);return `Onde preferias ${one(sexyAct)}: ${a} ou ${b}?`},
+     ()=>one(dares)]}
+];
+
+let S={v:"menu",R:{turn:0,rot:0,count:[0,0],cur:null},L:null,seen:[]};
+function nextQ(ci){
+  const c=cats[ci],seen=new Set(S.seen);let q;
+  for(let t=0;t<40;t++){
+    const fresh=c.q.filter(x=>!seen.has(x));
+    q=fresh.length&&Math.random()<.35?one(fresh):one(c.g)();
+    if(!seen.has(q))break;
+  }
+  S.seen.push(q);if(S.seen.length>1500)S.seen.splice(0,300);
+  return q;
+}
+function save(){if(suppress)return;S.ver=(S.ver|0)+1;window.claude?.hot?.snapshot?.(()=>S);lsSet("la_state",JSON.stringify(S));push()}
+let suppress=false,room=null,me=-1,NET=null,peerSeen=0,peerMe=-1;
+const mine=t=>!room||t===me;
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+
+/* ---------- vistas ---------- */
+function show(v,remote){
+  const changed=S.v!==v;S.v=v;$("netWrap").hidden=v!=="menu";
+  $("menu").hidden=v!=="menu";$("vR").hidden=v!=="R";$("vL").hidden=v!=="L";$("vX").hidden=v!=="X";
+  $("back").hidden=v==="menu";
+  $("title").textContent=v==="R"?"A nossa roleta":v==="L"?"Não te irrites":v==="X"?"X Bola":"Os nossos jogos";
+  if(v==="R")renderR(false);
+  if(v==="L"){if(!S.L)newL();renderL()}
+  if(v==="X"){if(!S.X)S.X={b:Array(9).fill(""),turn:0,first:0,score:[0,0,0],over:false,win:null};renderX()}
+  if(!remote){save();if(changed)scrollTo(0,0)}else if(changed)scrollTo(0,0);
+}
+$("goR").onclick=()=>show("R");$("goL").onclick=()=>show("L");$("goX").onclick=()=>show("X");$("back").onclick=()=>show("menu");
+
+/* ---------- roleta ---------- */
+const seg=360/cats.length,wheel=$("wheel");
+wheel.style.background="conic-gradient("+cats.map((c,i)=>`${c.c} ${i*seg}deg ${(i+1)*seg}deg`).join(",")+")";
+wheel.innerHTML=cats.map((c,i)=>`<div class="lab" style="transform:translateX(-50%) rotate(${i*seg+seg/2}deg)"><b>${c.n}</b></div>`).join("");
+function renderR(anim){
+  const R=S.R;
+  document.querySelectorAll("#turnR span").forEach(s=>s.classList.toggle("on",+s.dataset.p===R.turn));
+  if(!anim)wheel.style.transition="none";
+  wheel.style.transform=`rotate(${R.rot}deg)`;
+  if(!anim){void wheel.offsetWidth;wheel.style.transition=""}
+  const t=R.count[0]+R.count[1];
+  if(R.cur){
+    const c=cats[R.cur.c];
+    $("cat").textContent=c.n;$("cat").style.color=c.c;
+    $("for").textContent="Pergunta para "+art[R.turn];
+    $("q").textContent=R.cur.q;$("acts").hidden=!mine(R.turn);
+    if(!mine(R.turn))$("for").textContent=`Pergunta para ${art[R.turn]}. Ouve a resposta!`;
+  }else{
+    $("cat").textContent=t?"Vez "+(R.turn?"da Ariel":"do Lando"):"Prontos?";$("cat").style.color="var(--rose)";
+    $("for").textContent=(t?"":(R.turn?"A Ariel":"O Lando")+" começa. ")+"Gira a roleta.";
+    $("q").textContent="";$("acts").hidden=true;
+    if(!mine(R.turn))$("for").textContent=R.spinning?"A roleta está a girar…":`Espera: é a vez ${R.turn?"da Ariel":"do Lando"} girar.`;
+  }
+  $("spin").disabled=!!R.spinning||!mine(R.turn)||!!R.cur;
+  $("stats").textContent=t?`${t} pergunta${t>1?"s":""} respondida${t>1?"s":""} · Lando ${R.count[0]} · Ariel ${R.count[1]}`:"";
+  const p=$("paper");p.classList.remove("pop");void p.offsetWidth;if(R.cur&&anim)p.classList.add("pop");
+}
+$("spin").onclick=()=>{
+  const R=S.R;if(R.cur||R.spinning||!mine(R.turn))return;
+  R.spinning=true;
+  R.rot+=1440+Math.random()*360;
+  renderR(true);save();
+  const ci=Math.floor(((360-(R.rot%360))%360)/seg)%cats.length;
+  const fin=()=>{const R2=S.R;R2.spinning=false;R2.cur={c:ci,q:nextQ(ci)};renderR(true);save()};
+  matchMedia("(prefers-reduced-motion:reduce)").matches?fin():setTimeout(fin,4300);
+};
+$("done").onclick=()=>{const R=S.R;if(!mine(R.turn))return;R.count[R.turn]++;R.turn=1-R.turn;R.cur=null;renderR(true);save();$("spin").click()};
+$("swap").onclick=()=>{if(!S.R.cur||!mine(S.R.turn))return;S.R.cur.q=nextQ(S.R.cur.c);renderR(true);save()};
+$("resetR").onclick=()=>{S.R={turn:rnd(2),rot:S.R.rot,count:[0,0],cur:null,spinning:false};renderR(true);save()};
+
+/* ---------- pergunta em janela ---------- */
+let qDone=null;
+function renderModal(){
+  const M=S.modal;
+  if(M){
+    $("mc").textContent=cats[M.c].n;$("mc").style.color=cats[M.c].c;
+    $("mf").textContent="Pergunta para "+art[M.pl];
+    $("mq").textContent=M.q;
+    if(!$("qm").classList.contains("on")){$("qm").classList.add("on");$("mok").focus()}
+  }else{
+    $("qm").classList.remove("on");
+    if(qDone){const r=qDone;qDone=null;r()}
+  }
+}
+function askQ(pl){
+  return new Promise(res=>{
+    qDone=res;const c=rnd(cats.length);
+    S.modal={c,q:nextQ(c),pl};renderModal();save();
+  });
+}
+$("mok").onclick=()=>{S.modal=null;save();renderModal()};
+$("mswap").onclick=()=>{if(S.modal){S.modal.q=nextQ(S.modal.c);renderModal();save()}};
+
+/* ---------- não te irrites ---------- */
+const TRACK=[];
+{
+  const seq=[[6,1,0,1,5],[5,6,-1,0,6],[0,7,0,0,1],[0,8,1,0,6],[6,9,0,1,6],[7,14,0,0,1],[8,14,0,0,1],[8,13,0,-1,5],[9,8,1,0,6],[14,7,0,0,1],[14,6,0,0,1],[13,6,-1,0,5],[8,5,0,-1,6],[7,0,0,0,1],[6,0,0,0,1]];
+  for(const[r,c,dr,dc,n]of seq)for(let i=0;i<n;i++)TRACK.push([r+dr*i,c+dc*i]);
+}
+const START=[0,26],QS=new Set([4,10,17,22,30,36,43,48]);
+const SLOTS=[[[1.5,1.5],[1.5,3.5],[3.5,1.5],[3.5,3.5]],[[10.5,10.5],[10.5,12.5],[12.5,10.5],[12.5,12.5]]];
+const FIN=[[[6.55,6.05],[7.45,6.05],[6.55,6.65],[7.45,6.65]],[[6.55,7.35],[7.45,7.35],[6.55,7.95],[7.45,7.95]]];
+function coord(pl,p,k){
+  if(p<0)return SLOTS[pl][k];
+  if(p>=56)return FIN[pl][k];
+  if(p>50)return pl?[7,14-(p-50)]:[7,p-50];
+  return TRACK[(START[pl]+p)%52];
+}
+function newL(){S.L={pos:[[-1,-1,-1,-1],[-1,-1,-1,-1]],turn:rnd(2),roll:0,phase:"roll",tries:0,msg:""};S.L.msg=(S.L.turn?"A Ariel":"O Lando")+" começa. Lança o dado."}
+
+/* desenho fixo do tabuleiro */
+{
+  const cell=(r,c,cl,txt="")=>`<div class="cell ${cl}" style="grid-area:${r+1}/${c+1}">${txt}</div>`;
+  let h=`<div class="base b0" style="grid-area:1/1/7/7"><div></div></div><div class="base b1" style="grid-area:10/10/16/16"><div></div></div>
+  <div class="deco" style="grid-area:1/10/7/16">L&amp;A</div><div class="deco" style="grid-area:10/1/16/7">♥</div>
+  <div class="center" style="grid-area:7/7/10/10"></div>`;
+  TRACK.forEach(([r,c],i)=>{h+=cell(r,c,i===0?"st0":i===26?"st1":"",QS.has(i)?"♥":"")});
+  for(let i=1;i<=5;i++){h+=cell(7,i,"k0");h+=cell(7,14-i,"k1")}
+  h+=`<div class="layer">`+SLOTS.flat().map(([r,c])=>`<span class="slot" style="top:${r*100/15}%;left:${c*100/15}%"></span>`).join("")+`</div><div class="layer" id="pcs"></div>`;
+  $("board").innerHTML=h;
+  let p="";for(let pl=0;pl<2;pl++)for(let k=0;k<4;k++)p+=`<button class="pc" id="pc${pl}${k}" style="--c:var(--c${pl})" aria-label="Peão ${k+1} de ${names[pl]}"><i></i></button>`;
+  $("pcs").innerHTML=p;
+  const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+  $("die").innerHTML="<i></i>".repeat(9);
+  window.__face=n=>[...$("die").children].forEach((d,i)=>d.classList.toggle("on",(PIPS[n]||[]).includes(i)));
+}
+const face=n=>window.__face(n);
+function canMove(pl,k,r){
+  const P=S.L.pos[pl],p=P[k];
+  if(p>=56)return false;
+  if(p<0)return r===6&&!P.includes(0);
+  const np=p+r;
+  if(np>56)return false;
+  if(np<56&&P.some((q,j)=>j!==k&&q===np))return false;
+  return true;
+}
+function renderL(){
+  const L=S.L;
+  document.querySelectorAll("#turnL span").forEach(s=>s.classList.toggle("on",+s.dataset.p===L.turn));
+  for(let pl=0;pl<2;pl++)for(let k=0;k<4;k++){
+    const b=$("pc"+pl+k),p=L.pos[pl][k],[r,c]=coord(pl,p,k);
+    b.style.top=r*100/15+"%";b.style.left=c*100/15+"%";
+    b.classList.toggle("fin",p>=56);
+    const can=L.phase==="move"&&pl===L.turn&&mine(pl)&&canMove(pl,k,L.roll);
+    b.classList.toggle("can",can);b.disabled=!can;
+  }
+  const d=$("die");d.disabled=L.phase!=="roll"||!mine(L.turn);d.className="turn"+L.turn;
+  if(L.roll)face(L.roll);
+  $("msg").textContent=L.msg+(room&&!mine(L.turn)&&L.phase!=="win"?" (Espera pela tua vez.)":"");
+}
+const wait=ms=>new Promise(r=>setTimeout(r,matchMedia("(prefers-reduced-motion:reduce)").matches?0:ms));
+$("die").onclick=async()=>{
+  if(S.L.phase!=="roll"||!mine(S.L.turn))return;
+  S.L.phase="busy";$("die").disabled=true;save();
+  for(let i=0;i<8;i++){face(1+rnd(6));await wait(55)}
+  const L=S.L,r=1+rnd(6);L.roll=r;face(r);
+  const pl=L.turn,who=names[pl],mv=[0,1,2,3].filter(k=>canMove(pl,k,r));
+  if(!mv.length){
+    const none=L.pos[pl].every(p=>p<0||p>=56);
+    if(none&&r!==6&&++L.tries<3){L.phase="roll";L.msg=`Saiu ${r}. ${who}, precisas de um 6: tenta outra vez (${3-L.tries}).`;renderL();save();return}
+    L.msg=`Saiu ${r}. Sem jogadas para ${who}.`;renderL();await wait(1100);
+    passTurn();return;
+  }
+  L.tries=0;
+  if(mv.length===1){L.msg=`Saiu ${r}.`;renderL();await wait(350);move(mv[0]);return}
+  L.phase="move";L.msg=`Saiu ${r}. ${who}, escolhe um peão.`;renderL();save();
+};
+document.getElementById("pcs").addEventListener("click",e=>{
+  const b=e.target.closest(".pc");if(!b||S.L.phase!=="move")return;
+  const pl=+b.id[2],k=+b.id[3];if(pl===S.L.turn&&mine(pl)&&canMove(pl,k,S.L.roll))move(k);
+});
+async function move(k){
+  let L=S.L,P=L.pos[L.turn];const pl=L.turn,r=L.roll;
+  L.phase="busy";
+  if(P[k]<0){P[k]=0;renderL()}
+  else for(let i=0;i<r;i++){P[k]++;renderL();await wait(170)}
+  const np=P[k];let msg="";
+  if(np<=50){
+    const t=(START[pl]+np)%52,op=1-pl;
+    L.pos[op].forEach((q,j)=>{if(q>=0&&q<=50&&(START[op]+q)%52===t){L.pos[op][j]=-1;msg=`${names[pl]} comeu um peão de ${names[op]}! Volta para casa. `}});
+    renderL();
+    if(QS.has(t)){L.msg=msg+"Casa do coração!";renderL();await wait(300);await askQ(pl);L=S.L;P=L.pos[pl]}
+  }
+  if(P.every(p=>p>=56)){L.phase="win";L.msg=`${names[pl]} ganhou! Prémio: um beijo à escolha.`;renderL();save();return}
+  if(r===6){L.phase="roll";L.msg=msg+`Saiu 6: ${names[pl]} joga outra vez.`;renderL();save();return}
+  L.msg=msg;passTurn();
+}
+function passTurn(){
+  const L=S.L;L.turn=1-L.turn;L.tries=0;L.phase="roll";
+  L.msg=(L.msg?L.msg+" ":"")+`Vez ${L.turn?"da Ariel":"do Lando"}.`;
+  renderL();save();
+}
+$("resetL").onclick=()=>{newL();renderL();save()};
+
+/* ---------- x bola ---------- */
+const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+$("xb").innerHTML=[...Array(9)].map((_,i)=>`<button data-i="${i}" aria-label="Casa ${i+1}"></button>`).join("");
+function renderX(){
+  const X=S.X;
+  document.querySelectorAll("#turnX span").forEach(s=>s.classList.toggle("on",!X.over&&+s.dataset.p===X.turn));
+  [...$("xb").children].forEach((b,i)=>{b.textContent=X.b[i];b.className=(X.b[i]==="X"?"x":X.b[i]==="O"?"o":"")+(X.win&&X.win.includes(i)?" w":"");b.disabled=X.over||!!X.b[i]||!mine(X.turn)});
+  $("sx0").textContent=X.score[0];$("sx1").textContent=X.score[1];$("sxd").textContent=X.score[2];
+  $("xnew").hidden=!X.over;if(X.over)$("xmsg").textContent=X.msg||"";
+  if(!X.over)$("xmsg").textContent=`Vez ${X.turn?"da Ariel (O)":"do Lando (X)"}.`+(room&&!mine(X.turn)?" Espera pela tua vez.":"");
+}
+$("xb").addEventListener("click",async e=>{
+  const b=e.target.closest("button"),X=S.X;if(!b||X.over||!mine(X.turn))return;
+  const i=+b.dataset.i;if(X.b[i])return;
+  const pl=X.turn;X.b[i]=pl?"O":"X";
+  const line=LINES.find(l=>l.every(j=>X.b[j]===X.b[i]));
+  if(line){X.over=true;X.win=line;X.score[pl]++;X.msg=`${names[pl]} ganhou! ${names[1-pl]} responde a uma pergunta.`;renderX();save();await wait(900);await askQ(1-pl);return}
+  if(X.b.every(Boolean)){X.over=true;X.score[2]++;X.msg="Empate! Os dois dão um beijo.";renderX();save();return}
+  X.turn=1-pl;renderX();save();
+});
+$("xnew").onclick=()=>{const X=S.X;X.first=1-X.first;X.turn=X.first;X.b=Array(9).fill("");X.over=false;X.win=null;renderX();save()};
+$("resetX").onclick=()=>{S.X.score=[0,0,0];renderX();save()};
+
+/* ---------- à distância ---------- */
+const MYID=Math.random().toString(36).slice(2,10);
+const cap=t=>t[0].toUpperCase()+t.slice(1);
+function roomFromHash(){const m=location.hash.match(/^#sala-([a-z0-9]{4,12})$/);return m?m[1]:null}
+function loadMqtt(){return new Promise((res,rej)=>{if(window.mqtt)return res();const sc=document.createElement("script");sc.src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
+function push(){if(!NET||!NET.ok||NET.fresh)return;const C=Object.assign({},S,{seen:S.seen.slice(-300)});NET.c.publish(NET.T,JSON.stringify({id:MYID,S:C}),{retain:true,qos:1})}
+function ping(){if(NET&&NET.ok)NET.c.publish(NET.T+"/p",JSON.stringify({id:MYID,me}))}
+function rerender(){if(S.v==="R")renderR(true);if(S.v==="L"&&S.L)renderL();if(S.v==="X"&&S.X)renderX()}
+function adopt(n){
+  suppress=true;
+  const keepSeen=S.seen;S=n;if(!S.seen)S.seen=keepSeen;
+  show(S.v||"menu",true);renderModal();
+  suppress=false;
+  window.claude?.hot?.snapshot?.(()=>S);lsSet("la_state",JSON.stringify(S));
+}
+async function connect(){
+  if(NET||!room)return;
+  netUI("A ligar…");
+  try{await loadMqtt()}catch(e){netUI("Não consegui ligar. Abre o jogo pelo link do site.");return}
+  if(!room)return;
+  const T="lando-ariel-jogos/v1/"+room;
+  const c=mqtt.connect("wss://broker.hivemq.com:8884/mqtt",{clientId:"la_"+MYID,reconnectPeriod:3000,connectTimeout:8000});
+  NET={c,T,ok:false,fresh:true};
+  c.on("connect",()=>{NET.ok=true;c.subscribe([T,T+"/p"]);ping();netUI();setTimeout(()=>{if(NET&&NET.fresh){NET.fresh=false;push()}},1800)});
+  c.on("close",()=>{if(NET){NET.ok=false;netUI("Sem ligação. A tentar outra vez…")}});
+  c.on("error",()=>{});
+  c.on("message",(t,buf)=>{
+    let m;try{m=JSON.parse(buf.toString())}catch(e){return}
+    if(!m||m.id===MYID)return;
+    if(t===T+"/p"){const first=Date.now()-peerSeen>20000;peerSeen=Date.now();peerMe=m.me;netUI();if(first)ping();return}
+    if(m.S&&m.S.R&&(NET.fresh||(m.S.ver|0)>(S.ver|0))){NET.fresh=false;adopt(m.S)}
+  });
+}
+setInterval(()=>{ping();netUI()},8000);
+function netUI(msg){
+  const on=!!room;
+  $("netNo").hidden=on;$("netWho").hidden=!on||me>=0;$("netLink").hidden=!on||me<0;
+  if(on)$("link").textContent=location.href;
+  const peer=Date.now()-peerSeen<20000,other=me===1?"o Lando":"a Ariel",end=me===1?"o":"a";
+  let st=msg||"";
+  if(!msg&&on)st=!NET||!NET.ok?"A ligar…":me<0?"Escolhe quem és.":peer&&peerMe===me?`Atenção: o outro telemóvel também escolheu ${me?"Ariel":"Lando"}. Um de vocês tem de sair da sala e escolher o outro nome.`:peer?`${cap(other)} está ligad${end}. Podem jogar!`:`À espera que ${other} abra o link…`;
+  $("netSt").textContent=st;
+  const chip=$("chip");chip.hidden=!on||me<0;
+  chip.textContent=`À distância · és ${me===1?"a Ariel":"o Lando"} · ${peer?other+" está ligad"+end:"à espera de "+other}`;
+}
+$("mkRoom").onclick=()=>{
+  room=Math.random().toString(36).slice(2,8);
+  history.replaceState(null,"","#sala-"+room);
+  me=-1;S.ver=0;connect();netUI();
+};
+document.querySelectorAll("#netWho button").forEach(b=>b.onclick=()=>{me=+b.dataset.me;lsSet("la_me_"+room,String(me));ping();netUI();rerender()});
+$("copy").onclick=()=>{navigator.clipboard.writeText(location.href).then(()=>{$("copy").textContent="Copiado!";setTimeout(()=>$("copy").textContent="Copiar link",1600)},()=>{const r=document.createRange();r.selectNodeContents($("link"));const sl=getSelection();sl.removeAllRanges();sl.addRange(r)})};
+$("leave").onclick=()=>{if(NET)NET.c.end(true);NET=null;room=null;me=-1;peerSeen=0;history.replaceState(null,"",location.pathname+location.search);netUI();rerender()};
+addEventListener("hashchange",()=>{if(roomFromHash()!==room)location.reload()});
+
+function start(d){
+  if(!(d&&d.R&&d.seen)){try{d=JSON.parse(lsGet("la_state"))}catch(e){d=null}}
+  if(d&&d.R&&d.seen){S=d;if(S.L&&S.L.phase==="busy")S.L.phase="roll";if(S.R)S.R.spinning=false}
+  S.modal=null;
+  room=roomFromHash();
+  if(room){const v=lsGet("la_me_"+room);me=v===null?-1:+v;S.ver=0;connect()}
+  show(S.v||"menu");netUI();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
