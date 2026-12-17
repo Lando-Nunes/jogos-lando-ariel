@@ -53,7 +53,7 @@ h1{margin:0;font-size:clamp(2.3rem,9vw,3.3rem);line-height:1.05;color:var(--wine
     <p>Cada um no seu telemóvel, a ver o mesmo jogo ao mesmo tempo.</p>
     <div id="netNo"><button class="main" id="mkRoom">Criar sala e convidar</button></div>
     <div id="netWho" hidden><p>Quem és tu neste telemóvel?</p><button class="main" data-me="0">Sou o Lando</button><button class="main" data-me="1">Sou a Ariel</button></div>
-    <div id="netLink" hidden><p>Manda este link à outra pessoa:</p><code id="link"></code><button class="main" id="copy">Copiar link</button><button id="leave">Sair da sala</button></div>
+    <div id="netLink" hidden><p>Manda este link à outra pessoa. Ela entra logo com o nome dela:</p><code id="link"></code><button class="main" id="copy">Copiar link</button><button id="leave">Sair da sala</button></div>
     <p id="netSt"></p>
   </div>
 </section>
@@ -497,7 +497,9 @@ $("resetX").onclick=()=>{S.X.score=[0,0,0];renderX();save()};
 /* ---------- à distância ---------- */
 const MYID=Math.random().toString(36).slice(2,10);
 const cap=t=>t[0].toUpperCase()+t.slice(1);
-function roomFromHash(){const m=location.hash.match(/^#sala-([a-z0-9]{4,12})$/);return m?m[1]:null}
+function parseHash(){const m=location.hash.match(/^#sala-([a-z0-9]{4,12})(?:-([01]))?$/);return m?{room:m[1],me:m[2]===undefined?null:+m[2]}:null}
+function roomFromHash(){const h=parseHash();return h?h.room:null}
+function invite(){return location.origin+location.pathname+location.search+"#sala-"+room+(me>=0?"-"+(1-me):"")}
 function loadMqtt(){return new Promise((res,rej)=>{if(window.mqtt)return res();const sc=document.createElement("script");sc.src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
 function push(){if(!NET||!NET.ok||NET.fresh)return;const C=Object.assign({},S,{seen:S.seen.slice(-300)});NET.c.publish(NET.T,JSON.stringify({id:MYID,S:C}),{retain:true,qos:1})}
 function ping(){if(NET&&NET.ok)NET.c.publish(NET.T+"/p",JSON.stringify({id:MYID,me}))}
@@ -531,7 +533,7 @@ setInterval(()=>{ping();netUI()},8000);
 function netUI(msg){
   const on=!!room;
   $("netNo").hidden=on;$("netWho").hidden=!on||me>=0;$("who").hidden=!on||me>=0;$("netLink").hidden=!on||me<0;
-  if(on)$("link").textContent=location.href;
+  if(on)$("link").textContent=invite();
   const peer=Date.now()-peerSeen<20000,other=me===1?"o Lando":"a Ariel",end=me===1?"o":"a";
   let st=msg||"";
   if(!msg&&on)st=!NET||!NET.ok?"A ligar…":me<0?"Escolhe quem és.":peer&&peerMe===me?`Atenção: o outro telemóvel também escolheu ${me?"Ariel":"Lando"}. Um de vocês tem de sair da sala e escolher o outro nome.`:peer?`${cap(other)} está ligad${end}. Podem jogar!`:`À espera que ${other} abra o link…`;
@@ -545,7 +547,7 @@ $("mkRoom").onclick=()=>{
   me=-1;S.ver=0;connect();netUI();
 };
 document.querySelectorAll("[data-me]").forEach(b=>b.onclick=()=>{me=+b.dataset.me;lsSet("la_me_"+room,String(me));ping();netUI();rerender()});
-$("copy").onclick=()=>{navigator.clipboard.writeText(location.href).then(()=>{$("copy").textContent="Copiado!";setTimeout(()=>$("copy").textContent="Copiar link",1600)},()=>{const r=document.createRange();r.selectNodeContents($("link"));const sl=getSelection();sl.removeAllRanges();sl.addRange(r)})};
+$("copy").onclick=()=>{navigator.clipboard.writeText(invite()).then(()=>{$("copy").textContent="Copiado!";setTimeout(()=>$("copy").textContent="Copiar link",1600)},()=>{const r=document.createRange();r.selectNodeContents($("link"));const sl=getSelection();sl.removeAllRanges();sl.addRange(r)})};
 $("leave").onclick=()=>{if(NET)NET.c.end(true);NET=null;room=null;me=-1;peerSeen=0;history.replaceState(null,"",location.pathname+location.search);netUI();rerender()};
 addEventListener("hashchange",()=>{if(roomFromHash()!==room)location.reload()});
 
@@ -554,7 +556,7 @@ function start(d){
   if(d&&d.R&&d.seen){S=d;if(S.L&&S.L.phase==="busy")S.L.phase="roll";if(S.R)S.R.spinning=false}
   S.modal=null;
   room=roomFromHash();
-  if(room){const v=lsGet("la_me_"+room);me=v===null?-1:+v;S.ver=0;connect()}
+  if(room){const h=parseHash(),v=lsGet("la_me_"+room);me=h.me!==null?h.me:v===null?-1:+v;if(me>=0)lsSet("la_me_"+room,String(me));S.ver=0;connect()}
   show(S.v||"menu");netUI();
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
