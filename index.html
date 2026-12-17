@@ -202,6 +202,18 @@ h1{margin:0;font-size:clamp(2.3rem,9vw,3.3rem);line-height:1.05;color:var(--wine
 </section>
 
 <style>
+#who{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(40,8,16,.75);padding:1rem}
+#who .netbox{max-width:420px;text-align:center}
+</style>
+<div id="who" hidden role="dialog" aria-modal="true" aria-labelledby="whoT">
+  <div class="netbox">
+    <div class="t2 script" id="whoT">Quem és tu?</div>
+    <p>Escolhe o teu nome para poderes jogar neste telemóvel.</p>
+    <button class="main" data-me="0">Sou o Lando</button><button class="main" data-me="1">Sou a Ariel</button>
+  </div>
+</div>
+
+<style>
 #qm{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(40,8,16,.6);padding:1rem;opacity:0;visibility:hidden;transition:.3s}
 #qm.on{opacity:1;visibility:visible}
 #qm .paper{max-width:480px;width:100%}
@@ -518,7 +530,7 @@ async function connect(){
 setInterval(()=>{ping();netUI()},8000);
 function netUI(msg){
   const on=!!room;
-  $("netNo").hidden=on;$("netWho").hidden=!on||me>=0;$("netLink").hidden=!on||me<0;
+  $("netNo").hidden=on;$("netWho").hidden=!on||me>=0;$("who").hidden=!on||me>=0;$("netLink").hidden=!on||me<0;
   if(on)$("link").textContent=location.href;
   const peer=Date.now()-peerSeen<20000,other=me===1?"o Lando":"a Ariel",end=me===1?"o":"a";
   let st=msg||"";
@@ -532,7 +544,7 @@ $("mkRoom").onclick=()=>{
   history.replaceState(null,"","#sala-"+room);
   me=-1;S.ver=0;connect();netUI();
 };
-document.querySelectorAll("#netWho button").forEach(b=>b.onclick=()=>{me=+b.dataset.me;lsSet("la_me_"+room,String(me));ping();netUI();rerender()});
+document.querySelectorAll("[data-me]").forEach(b=>b.onclick=()=>{me=+b.dataset.me;lsSet("la_me_"+room,String(me));ping();netUI();rerender()});
 $("copy").onclick=()=>{navigator.clipboard.writeText(location.href).then(()=>{$("copy").textContent="Copiado!";setTimeout(()=>$("copy").textContent="Copiar link",1600)},()=>{const r=document.createRange();r.selectNodeContents($("link"));const sl=getSelection();sl.removeAllRanges();sl.addRange(r)})};
 $("leave").onclick=()=>{if(NET)NET.c.end(true);NET=null;room=null;me=-1;peerSeen=0;history.replaceState(null,"",location.pathname+location.search);netUI();rerender()};
 addEventListener("hashchange",()=>{if(roomFromHash()!==room)location.reload()});
