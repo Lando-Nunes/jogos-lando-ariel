@@ -497,9 +497,9 @@ $("resetX").onclick=()=>{S.X.score=[0,0,0];renderX();save()};
 /* ---------- à distância ---------- */
 const MYID=Math.random().toString(36).slice(2,10);
 const cap=t=>t[0].toUpperCase()+t.slice(1);
-function parseHash(){const m=location.hash.match(/^#sala-([a-z0-9]{4,12})(?:-([01]))?$/);return m?{room:m[1],me:m[2]===undefined?null:+m[2]}:null}
+function parseHash(){const m=location.hash.match(/^#sala-([a-z0-9]{4,12})(?:-([012]))?$/);return m?{room:m[1],me:m[2]===undefined?null:+m[2]}:null}
 function roomFromHash(){const h=parseHash();return h?h.room:null}
-function invite(){return location.origin+location.pathname+location.search+"#sala-"+room+(me>=0?"-"+(1-me):"")}
+function invite(){return location.origin+location.pathname+location.search+"#sala-"+room+(me===0||me===1?"-"+(1-me):"")}
 function loadMqtt(){return new Promise((res,rej)=>{if(window.mqtt)return res();const sc=document.createElement("script");sc.src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
 function push(){if(!NET||!NET.ok||NET.fresh)return;const C=Object.assign({},S,{seen:S.seen.slice(-300)});NET.c.publish(NET.T,JSON.stringify({id:MYID,S:C}),{retain:true,qos:1})}
 function ping(){if(NET&&NET.ok)NET.c.publish(NET.T+"/p",JSON.stringify({id:MYID,me}))}
@@ -539,7 +539,9 @@ function netUI(msg){
   if(!msg&&on)st=!NET||!NET.ok?"A ligar…":me<0?"Escolhe quem és.":peer&&peerMe===me?`Atenção: o outro telemóvel também escolheu ${me?"Ariel":"Lando"}. Um de vocês tem de sair da sala e escolher o outro nome.`:peer?`${cap(other)} está ligad${end}. Podem jogar!`:`À espera que ${other} abra o link…`;
   $("netSt").textContent=st;
   const chip=$("chip");chip.hidden=!on||me<0;
-  chip.textContent=`À distância · és ${me===1?"a Ariel":"o Lando"} · ${peer?other+" está ligad"+end:"à espera de "+other}`;
+  chip.textContent=me===2?"À distância · estás só a ver o jogo":`À distância · és ${me===1?"a Ariel":"o Lando"} · ${peer?other+" está ligad"+end:"à espera de "+other}`;
+  if(me===2){$("netLink").hidden=true;st="Estás só a ver: não podes jogar neste aparelho."}
+  $("netSt").textContent=st;
 }
 $("mkRoom").onclick=()=>{
   room=Math.random().toString(36).slice(2,8);
