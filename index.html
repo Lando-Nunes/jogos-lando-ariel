@@ -72,6 +72,8 @@ h1{margin:0;font-size:clamp(2.3rem,9vw,3.3rem);line-height:1.05;color:var(--wine
 .mini-x{width:52%;aspect-ratio:1;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);gap:5px;background:var(--wine);border-radius:8px;padding:0}
 .mini-x i{background:light-dark(#fff7f6,#2a161b);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:1.4rem;color:var(--rose)}
 .mini-x i:nth-child(odd){color:#a8823f}
+.mini-m{width:54%;aspect-ratio:1;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);gap:8%}
+.mini-m i{border-radius:30%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.6),transparent 45%),var(--c);box-shadow:0 3px 6px rgba(0,0,0,.35)}
 .mini-board i:nth-child(5){background:conic-gradient(from -45deg,#f6d6d9 0 90deg,var(--c1) 0 180deg,#f6d6d9 0 270deg,var(--c0) 0)}
 </style>
 <main id="menu">
@@ -89,6 +91,11 @@ h1{margin:0;font-size:clamp(2.3rem,9vw,3.3rem);line-height:1.05;color:var(--wine
     <div class="art" style="background:linear-gradient(145deg,#f6d6d9,#f3e6cf)"><div class="mini-x"><i>X</i><i></i><i>O</i><i></i><i>X</i><i>O</i><i>O</i><i></i><i>X</i></div></div>
     <span class="t">X Bola</span>
     <span class="d">O jogo do galo: três em linha. Quem perde responde a uma pergunta.</span>
+  </button>
+  <button id="goM">
+    <div class="art" style="background:linear-gradient(145deg,#3a1c4e,#6b1a2b)"><div class="mini-m"><i style="--c:#e0405a"></i><i style="--c:#f2b632"></i><i style="--c:#3d8bd9"></i><i style="--c:#3fae6a"></i><i style="--c:#e0405a"></i><i style="--c:#8a5cd6"></i><i style="--c:#f08cb8"></i><i style="--c:#e0405a"></i><i style="--c:#f2b632"></i></div></div>
+    <span class="t">Duelo de joias</span>
+    <span class="d">Junta 3 ou mais iguais. Mesmo tabuleiro, 20 jogadas cada: ganha quem fizer mais pontos.</span>
   </button>
 </main>
 
@@ -202,6 +209,38 @@ h1{margin:0;font-size:clamp(2.3rem,9vw,3.3rem);line-height:1.05;color:var(--wine
 </section>
 
 <style>
+.mbar{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;max-width:480px;margin:.8rem auto 0;padding:0 .8rem}
+.mbar div{background:var(--card);border-radius:16px;padding:.5rem .8rem;text-align:center;box-shadow:0 8px 20px rgba(107,26,43,.14);border:2px solid transparent}
+.mbar div.me{border-color:var(--rose)}
+.mbar b{display:block;font-size:2rem;line-height:1.1;color:var(--wine);font-variant-numeric:tabular-nums}
+.mbar small{color:var(--muted);font-style:italic}
+.mwrap{position:relative;width:min(94vw,480px);margin:.8rem auto 0}
+.mb{position:relative;width:100%;aspect-ratio:1;background:linear-gradient(160deg,#4a1f3d,#2a0f1f);border:6px solid var(--gold);border-radius:16px;touch-action:none;overflow:hidden;box-shadow:0 20px 45px rgba(107,26,43,.3)}
+.mb::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:12.5% 12.5%}
+.tl{position:absolute;width:12.5%;height:12.5%;padding:1.2%;transition:top .26s ease-in,left .18s ease,transform .2s,opacity .2s;cursor:pointer}
+.tl svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+.tl.pop{transform:scale(0) rotate(40deg);opacity:0}
+.tl.sel{transform:scale(1.18)}
+.tl.rh::after,.tl.rv::after{content:"";position:absolute;inset:22%;border-radius:4px;pointer-events:none;background:repeating-linear-gradient(var(--a),rgba(255,255,255,.95) 0 3px,transparent 3px 7px)}
+.tl.rh{--a:0deg}.tl.rv{--a:90deg}
+.tl.bm svg{filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 9px #ffd27a)}
+.tl.bm::after{content:"";position:absolute;inset:8%;border-radius:50%;border:3px dashed #fff;animation:sp 4s linear infinite;pointer-events:none}
+.tl .rb{display:block;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.85),transparent 40%),conic-gradient(#e0405a,#f2b632,#3fae6a,#3d8bd9,#8a5cd6,#f08cb8,#e0405a);box-shadow:0 0 10px rgba(255,255,255,.7);animation:sp 3s linear infinite}
+#mo{position:absolute;inset:6px;border-radius:12px;background:rgba(30,6,14,.78);display:grid;place-items:center;text-align:center;color:#fbe1e5;padding:1rem}
+#mo .t2{font-family:"Parisienne",cursive;font-size:clamp(2rem,8vw,2.8rem);color:#f3cf95;line-height:1.1}
+#mo button{min-height:44px;border-radius:999px;padding:.4rem 1.4rem;border:0;background:#f3cf95;color:#4a1020;margin-top:.8rem}
+#mst{text-align:center;font-style:italic;min-height:1.6em;margin:.5rem 1rem 0;font-size:1.15rem}
+.mleg{display:flex;justify-content:center;gap:1rem;flex-wrap:wrap;color:var(--muted);font-style:italic;font-size:.95rem;margin:.3rem 1rem 0}
+</style>
+<section id="vM" hidden>
+  <div class="mbar"><div id="mp0"><small>Lando</small><b id="ms0">0</b><small id="ml0"></small></div><div id="mp1"><small>Ariel</small><b id="ms1">0</b><small id="ml1"></small></div></div>
+  <div class="mwrap"><div class="mb" id="mb"></div><div id="mo" hidden></div></div>
+  <p id="mst"></p>
+  <div class="mleg"><span>4 em linha: foguete</span><span>L ou T: bomba</span><span>5 em linha: arco-íris</span><span>Vitórias: Lando <b id="mw0">0</b> · Ariel <b id="mw1">0</b></span></div>
+  <div class="foot"><button id="mnew">Nova partida</button></div>
+</section>
+
+<style>
 #who{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(40,8,16,.75);padding:1rem}
 #who .netbox{max-width:420px;text-align:center}
 </style>
@@ -297,15 +336,16 @@ function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 /* ---------- vistas ---------- */
 function show(v,remote){
   const changed=S.v!==v;S.v=v;$("netWrap").hidden=v!=="menu";
-  $("menu").hidden=v!=="menu";$("vR").hidden=v!=="R";$("vL").hidden=v!=="L";$("vX").hidden=v!=="X";
+  $("menu").hidden=v!=="menu";$("vR").hidden=v!=="R";$("vL").hidden=v!=="L";$("vX").hidden=v!=="X";$("vM").hidden=v!=="M";
   $("back").hidden=v==="menu";
-  $("title").textContent=v==="R"?"A nossa roleta":v==="L"?"Não te irrites":v==="X"?"X Bola":"Os nossos jogos";
+  $("title").textContent=v==="R"?"A nossa roleta":v==="L"?"Não te irrites":v==="X"?"X Bola":v==="M"?"Duelo de joias":"Os nossos jogos";
   if(v==="R")renderR(false);
   if(v==="L"){if(!S.L)newL();renderL()}
+  if(v==="M")renderM();
   if(v==="X"){if(!S.X)S.X={b:Array(9).fill(""),turn:0,first:0,score:[0,0,0],over:false,win:null};renderX()}
   if(!remote){save();if(changed)scrollTo(0,0)}else if(changed)scrollTo(0,0);
 }
-$("goR").onclick=()=>show("R");$("goL").onclick=()=>show("L");$("goX").onclick=()=>show("X");$("back").onclick=()=>show("menu");
+$("goR").onclick=()=>show("R");$("goL").onclick=()=>show("L");$("goX").onclick=()=>show("X");$("goM").onclick=()=>show("M");$("back").onclick=()=>show("menu");
 
 /* ---------- roleta ---------- */
 const seg=360/cats.length,wheel=$("wheel");
@@ -494,6 +534,175 @@ $("xb").addEventListener("click",async e=>{
 $("xnew").onclick=()=>{const X=S.X;X.first=1-X.first;X.turn=X.first;X.b=Array(9).fill("");X.over=false;X.win=null;renderX();save()};
 $("resetX").onclick=()=>{S.X.score=[0,0,0];renderX();save()};
 
+/* ---------- duelo de joias ---------- */
+const MN=8,MT=6,MOVES=20,LIVE={};
+const PC=[["#e0405a",'<path d="M50 88C20 66 8 48 13 31C19 14 41 11 50 28C59 11 81 14 87 31C92 48 80 66 50 88Z"/>'],
+ ["#f2b632",'<polygon points="50,6 62,37 95,38 69,58 79,91 50,72 21,91 31,58 5,38 38,37"/>'],
+ ["#3d8bd9",'<path d="M30 12H70L92 38L50 92L8 38Z"/>'],
+ ["#3fae6a",'<path d="M50 6C70 34 85 52 85 66C85 84 69 95 50 95C31 95 15 84 15 66C15 52 30 34 50 6Z"/>'],
+ ["#8a5cd6",'<path d="M62 8A44 44 0 1 0 92 66A35 35 0 1 1 62 8Z"/>'],
+ ["#f08cb8",'<circle cx="50" cy="50" r="40"/>']];
+const tileSvg=t=>t.sp==="rb"?'<i class="rb"></i>':`<svg viewBox="0 0 100 100"><g fill="${PC[t.t][0]}" stroke="rgba(0,0,0,.28)" stroke-width="4">${PC[t.t][1]}</g><ellipse cx="36" cy="32" rx="13" ry="8" fill="rgba(255,255,255,.55)" transform="rotate(-25 36 32)"/></svg>`;
+let MG=null,mbusy=false,msel=null;
+const EL=new Map();
+function mr(){let t=(MG.rs=(MG.rs+0x6D2B79F5)|0);t=Math.imul(t^t>>>15,1|t);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+const nt=(t,sp)=>({id:MG.nid++,t,sp:sp||null});
+const myP=()=>room?me:S.M.cur;
+function mKey(){return "la_mg_"+(room||"local")}
+function newBoard(round,seed,pl){
+  MG={round,pl,rs:seed|0,nid:1,score:0,left:MOVES,done:false,grid:[]};
+  for(let r=0;r<MN;r++){MG.grid.push([]);for(let c=0;c<MN;c++){let t;do{t=Math.floor(mr()*MT)}while((c>=2&&MG.grid[r][c-1].t===t&&MG.grid[r][c-2].t===t)||(r>=2&&MG.grid[r-1][c].t===t&&MG.grid[r-2][c].t===t));MG.grid[r].push(nt(t))}}
+  if(!hasMoves())reshuffle();
+  EL.forEach(e=>e.remove());EL.clear();msel=null;
+  saveMG();pubLive();
+}
+function saveMG(){lsSet(mKey(),JSON.stringify(MG))}
+function pubLive(){if(MG&&NET&&NET.ok&&(me===0||me===1)&&MG.pl===me)NET.c.publish(NET.T+"/m/"+me,JSON.stringify({id:MYID,round:MG.round,score:MG.score,left:MG.left,done:MG.done}),{retain:true,qos:1})}
+function runs(g){
+  const out=[],ok=(x,t)=>x&&x.sp!=="rb"&&x.t===t;
+  for(let r=0;r<MN;r++)for(let c=0;c<MN;){const x=g[r][c];let e=c+1;if(x&&x.sp!=="rb")while(e<MN&&ok(g[r][e],x.t))e++;if(x&&x.sp!=="rb"&&e-c>=3)out.push({d:"h",t:x.t,cells:Array.from({length:e-c},(_,i)=>[r,c+i])});c=e}
+  for(let c=0;c<MN;c++)for(let r=0;r<MN;){const x=g[r][c];let e=r+1;if(x&&x.sp!=="rb")while(e<MN&&ok(g[e][c],x.t))e++;if(x&&x.sp!=="rb"&&e-r>=3)out.push({d:"v",t:x.t,cells:Array.from({length:e-r},(_,i)=>[r+i,c])});r=e}
+  return out;
+}
+function hasMoves(){
+  const g=MG.grid;
+  for(let r=0;r<MN;r++)for(let c=0;c<MN;c++){
+    if(g[r][c].sp==="rb")return true;
+    for(const[dr,dc]of[[0,1],[1,0]]){const r2=r+dr,c2=c+dc;if(r2>=MN||c2>=MN)continue;
+      if(g[r][c].sp&&g[r2][c2].sp)return true;
+      [g[r][c],g[r2][c2]]=[g[r2][c2],g[r][c]];const ok=runs(g).length>0;[g[r][c],g[r2][c2]]=[g[r2][c2],g[r][c]];if(ok)return true}}
+  return false;
+}
+function reshuffle(){
+  for(let k=0;k<60;k++){
+    const all=MG.grid.flat();for(let i=all.length-1;i>0;i--){const j=Math.floor(mr()*(i+1));[all[i],all[j]]=[all[j],all[i]]}
+    MG.grid=Array.from({length:MN},(_,r)=>all.slice(r*MN,r*MN+MN));
+    if(!runs(MG.grid).length&&hasMoves())return;
+  }
+  for(let r=0;r<MN;r++)for(let c=0;c<MN;c++)MG.grid[r][c]=nt(Math.floor(mr()*MT));
+}
+function drawM(){
+  const b=$("mb"),seen=new Set();
+  for(let r=0;r<MN;r++)for(let c=0;c<MN;c++){
+    const t=MG.grid[r][c];if(!t)continue;seen.add(t.id);
+    let e=EL.get(t.id);
+    if(!e){e=document.createElement("div");e.className="tl";e.innerHTML=tileSvg(t);e.style.left=c*12.5+"%";e.style.top=(t.fr!=null?t.fr:r)*12.5+"%";b.appendChild(e);EL.set(t.id,e);void e.offsetWidth;delete t.fr}
+    if(e.dataset.k!==(t.sp||"")+t.t){e.innerHTML=tileSvg(t);e.dataset.k=(t.sp||"")+t.t}
+    e.className="tl"+(t.sp==="rh"?" rh":t.sp==="rv"?" rv":t.sp==="bm"?" bm":"")+(msel&&msel[0]===r&&msel[1]===c?" sel":"");
+    e.dataset.r=r;e.dataset.c=c;e.style.left=c*12.5+"%";e.style.top=r*12.5+"%";
+  }
+  EL.forEach((e,id)=>{if(!seen.has(id)&&!e.classList.contains("pop")){e.remove();EL.delete(id)}});
+}
+const K=(r,c)=>r*MN+c;
+async function blast(clear,make,lvl){
+  const g=MG.grid,q=[...clear],done=new Set();
+  while(q.length){const k=q.pop();if(done.has(k))continue;done.add(k);const r=Math.floor(k/MN),c=k%MN,t=g[r][c];if(!t||!t.sp)continue;
+    let add=[];
+    if(t.sp==="rh")for(let i=0;i<MN;i++)add.push(K(r,i));
+    else if(t.sp==="rv")for(let i=0;i<MN;i++)add.push(K(i,c));
+    else if(t.sp==="bm")for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const a=r+i,b2=c+j;if(a>=0&&a<MN&&b2>=0&&b2<MN)add.push(K(a,b2))}
+    else if(t.sp==="rb"){const cnt=Array(MT).fill(0);g.flat().forEach(x=>x&&x.sp!=="rb"&&cnt[x.t]++);const best=cnt.indexOf(Math.max(...cnt));g.forEach((row,a)=>row.forEach((x,b2)=>{if(x&&x.t===best)add.push(K(a,b2))}))}
+    for(const a of add)if(!clear.has(a)){clear.add(a);q.push(a)}}
+  const gain=clear.size*10*lvl+make.length*40;MG.score+=gain;
+  if(lvl>1)mstat(`Combo x${lvl}! +${gain}`);else if(make.length)mstat(make.some(m=>m.sp==="rb")?"Arco-íris!":make.some(m=>m.sp==="bm")?"Bomba!":"Foguete!");
+  clear.forEach(k=>{const r=Math.floor(k/MN),c=k%MN,t=g[r][c];if(t){const e=EL.get(t.id);if(e)e.classList.add("pop")}});
+  renderMbar();await wait(230);
+  clear.forEach(k=>{const r=Math.floor(k/MN),c=k%MN,t=g[r][c];if(t){const e=EL.get(t.id);if(e){e.remove();EL.delete(t.id)}g[r][c]=null}});
+  for(const m of make){const o=g[m.r][m.c];if(o){o.sp=m.sp;o.t=m.t}else g[m.r][m.c]=nt(m.t,m.sp)}
+  for(let c=0;c<MN;c++){
+    let w=MN-1;for(let r=MN-1;r>=0;r--)if(g[r][c]){const t=g[r][c];g[r][c]=null;g[w][c]=t;w--}
+    let k=0;for(let r=w;r>=0;r--){const t=nt(Math.floor(mr()*MT));t.fr=-(++k);g[r][c]=t}
+  }
+  drawM();await wait(300);
+}
+async function cascade(a,b){
+  let lvl=1;
+  for(;;){
+    const rs=runs(MG.grid);if(!rs.length)break;
+    const clear=new Set(),make=[],used=new Set();
+    const pick=run=>{for(const s of[a,b])if(s&&run.cells.some(([r,c])=>r===s[0]&&c===s[1]))return s;return run.cells[Math.floor(run.cells.length/2)]};
+    rs.forEach((h,i)=>{if(h.d!=="h")return;rs.forEach((v,j)=>{if(v.d!=="v"||v.t!==h.t||used.has(i)||used.has(j))return;const x=h.cells.find(([r,c])=>v.cells.some(([r2,c2])=>r2===r&&c2===c));if(x){used.add(i);used.add(j);make.push({r:x[0],c:x[1],t:h.t,sp:h.cells.length>=5||v.cells.length>=5?"rb":"bm"})}})});
+    rs.forEach((run,i)=>{run.cells.forEach(([r,c])=>clear.add(K(r,c)));if(used.has(i))return;const p=pick(run);if(run.cells.length>=5)make.push({r:p[0],c:p[1],t:run.t,sp:"rb"});else if(run.cells.length===4)make.push({r:p[0],c:p[1],t:run.t,sp:run.d==="h"?"rv":"rh"})});
+    const make2=[],seenM=new Set();
+    for(const m of make){const k=K(m.r,m.c);if(seenM.has(k))continue;seenM.add(k);const old=MG.grid[m.r][m.c];if(old&&old.sp)continue;clear.delete(k);make2.push(m)}
+    await blast(clear,make2,lvl);
+    a=b=null;lvl++;
+  }
+  if(!hasMoves()){mstat("Sem jogadas: a baralhar…");await wait(500);reshuffle();EL.forEach(e=>e.remove());EL.clear();drawM()}
+}
+async function trySwap(r1,c1,r2,c2){
+  if(mbusy||!MG||MG.done||MG.pl!==myP()||!(room?me===0||me===1:true))return;
+  if(Math.abs(r1-r2)+Math.abs(c1-c2)!==1)return;
+  mbusy=true;msel=null;const g=MG.grid;
+  [g[r1][c1],g[r2][c2]]=[g[r2][c2],g[r1][c1]];drawM();await wait(190);
+  const A=g[r1][c1],B=g[r2][c2];
+  if(A.sp==="rb"||B.sp==="rb"){
+    const o=A.sp==="rb"?B:A,clear=new Set();
+    g.forEach((row,r)=>row.forEach((x,c)=>{if(o.sp==="rb"||(x&&x.t===o.t))clear.add(K(r,c))}));
+    clear.add(K(r1,c1));clear.add(K(r2,c2));MG.left--;mstat("Arco-íris!");
+    if(A.sp==="rb")A.sp=null;if(B.sp==="rb")B.sp=null;
+    await blast(clear,[],1);await cascade();
+  }else if(A.sp&&B.sp){MG.left--;await blast(new Set([K(r1,c1),K(r2,c2)]),[],2);await cascade()}
+  else if(runs(g).length){MG.left--;await cascade([r1,c1],[r2,c2])}
+  else{[g[r1][c1],g[r2][c2]]=[g[r2][c2],g[r1][c1]];drawM();await wait(190)}
+  if(MG.left<=0)MG.done=true;
+  saveMG();pubLive();mbusy=false;
+  if(MG.done)finishMine();
+  renderM();
+}
+function finishMine(){
+  if(!room){S.M.res[S.M.cur]=MG.score;if(S.M.cur===0)S.M.cur=1;save()}
+}
+let mtimer=0;
+function mstat(t){$("mst").textContent=t;clearTimeout(mtimer);mtimer=setTimeout(()=>{$("mst").textContent=""},1800)}
+function liveOf(p){
+  if(!room){if(S.M.res[p]!=null)return{score:S.M.res[p],left:0,done:true};if(MG&&MG.pl===p&&MG.round===S.M.round)return{score:MG.score,left:MG.left,done:MG.done};return{score:0,left:MOVES,done:false,wait:true}}
+  if(p===me&&MG&&MG.round===S.M.round)return{score:MG.score,left:MG.left,done:MG.done};
+  const l=LIVE[p];if(l&&l.round===S.M.round)return l;return{score:0,left:MOVES,done:false,wait:true};
+}
+function renderMbar(){
+  for(const p of[0,1]){const l=liveOf(p);$("ms"+p).textContent=l.score;$("ml"+p).textContent=l.done?"acabou":l.wait&&!(room?p===me:p===S.M.cur)?"à espera":l.left+" jogadas";$("mp"+p).classList.toggle("me",room?p===me:p===S.M.cur)}
+  $("mw0").textContent=S.M.wins[0];$("mw1").textContent=S.M.wins[1];
+}
+function renderM(){
+  if(!S.M)S.M={seed:(Math.random()*2**31)|0,round:1,wins:[0,0],res:[null,null],cur:0,fin:0};
+  const p=myP(),mo=$("mo");
+  if(p===0||p===1){
+    if(!MG||MG.round!==S.M.round||MG.pl!==p){
+      let saved=null;try{saved=JSON.parse(lsGet(mKey()))}catch(e){}
+      if(saved&&saved.round===S.M.round&&saved.pl===p&&saved.grid){MG=saved;EL.forEach(e=>e.remove());EL.clear()}
+      else if(room||S.M.res[p]==null)newBoard(S.M.round,S.M.seed,p);
+    }
+    if(MG)drawM();
+  }
+  renderMbar();
+  const a=liveOf(0),b=liveOf(1),both=a.done&&b.done;
+  let html="";
+  if(both){
+    const w=a.score===b.score?-1:a.score>b.score?0:1;
+    html=`<div><div class="t2">${w<0?"Empate!":names[w]+" ganhou!"}</div><p>Lando ${a.score} · Ariel ${b.score}</p><p>${w<0?"Os dois dão um beijo.":names[1-w]+" responde a uma pergunta."}</p><button id="mnew2">Nova partida</button></div>`;
+    if(S.M.fin!==S.M.round&&(!room||me===0)){S.M.fin=S.M.round;if(w>=0)S.M.wins[w]++;save();if(w>=0)setTimeout(()=>askQ(1-w),900)}
+  }else if(room&&me===2)html=`<div><div class="t2">A ver o duelo</div><p>Estás só a ver neste aparelho.</p></div>`;
+  else if(MG&&MG.done)html=`<div><div class="t2">Acabaste!</div><p>Fizeste ${MG.score} pontos.</p><p>${room?`À espera que ${art[1-me]} acabe…`:""}</p></div>`;
+  else if(!room&&S.M.cur===1&&S.M.res[1]==null&&(!MG||MG.pl!==1||MG.left===MOVES)&&!S.M.go1)html=`<div><div class="t2">Vez da Ariel</div><p>O Lando fez ${S.M.res[0]} pontos. Agora a Ariel joga no mesmo tabuleiro, com 20 jogadas.</p><button id="mgo">Começar</button></div>`;
+  mo.innerHTML=html;mo.hidden=!html;
+  const n2=$("mnew2");if(n2)n2.onclick=newRound;
+  const go=$("mgo");if(go)go.onclick=()=>{S.M.go1=true;save();renderM()};
+  if(!html&&MG&&!mbusy&&!$("mst").textContent)$("mst").textContent=room?"Jogam ao mesmo tempo: faz mais pontos que "+art[1-me]+".":"Vez "+(S.M.cur?"da Ariel":"do Lando")+".";
+}
+function newRound(){S.M={seed:(Math.random()*2**31)|0,round:S.M.round+1,wins:S.M.wins,res:[null,null],cur:0,fin:0};MG=null;save();renderM()}
+$("mnew").onclick=newRound;
+{
+  let st=null;
+  const cell=e=>{const t=e.target.closest(".tl");return t?[+t.dataset.r,+t.dataset.c]:null};
+  $("mb").addEventListener("pointerdown",e=>{const c=cell(e);if(!c)return;st={x:e.clientX,y:e.clientY,c};e.preventDefault()});
+  $("mb").addEventListener("pointermove",e=>{if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(Math.hypot(dx,dy)<18)return;const[r,c]=st.c;st=null;
+    if(Math.abs(dx)>Math.abs(dy))trySwap(r,c,r,c+(dx>0?1:-1));else trySwap(r,c,r+(dy>0?1:-1),c)});
+  addEventListener("pointerup",e=>{if(!st)return;const c=st.c;st=null;
+    if(msel&&Math.abs(msel[0]-c[0])+Math.abs(msel[1]-c[1])===1){const s=msel;msel=null;trySwap(s[0],s[1],c[0],c[1])}
+    else{msel=msel&&msel[0]===c[0]&&msel[1]===c[1]?null:c;if(MG)drawM()}});
+}
+
 /* ---------- à distância ---------- */
 const MYID=Math.random().toString(36).slice(2,10);
 const cap=t=>t[0].toUpperCase()+t.slice(1);
@@ -503,7 +712,7 @@ function invite(){return location.origin+location.pathname+location.search+"#sal
 function loadMqtt(){return new Promise((res,rej)=>{if(window.mqtt)return res();const sc=document.createElement("script");sc.src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
 function push(){if(!NET||!NET.ok||NET.fresh)return;const C=Object.assign({},S,{seen:S.seen.slice(-300)});NET.c.publish(NET.T,JSON.stringify({id:MYID,S:C}),{retain:true,qos:1})}
 function ping(){if(NET&&NET.ok)NET.c.publish(NET.T+"/p",JSON.stringify({id:MYID,me}))}
-function rerender(){if(S.v==="R")renderR(true);if(S.v==="L"&&S.L)renderL();if(S.v==="X"&&S.X)renderX()}
+function rerender(){if(S.v==="M")renderM();if(S.v==="R")renderR(true);if(S.v==="L"&&S.L)renderL();if(S.v==="X"&&S.X)renderX()}
 function adopt(n){
   suppress=true;
   const keepSeen=S.seen;S=n;if(!S.seen)S.seen=keepSeen;
@@ -519,12 +728,13 @@ async function connect(){
   const T="lando-ariel-jogos/v1/"+room;
   const c=mqtt.connect("wss://broker.hivemq.com:8884/mqtt",{clientId:"la_"+MYID,reconnectPeriod:3000,connectTimeout:8000});
   NET={c,T,ok:false,fresh:true};
-  c.on("connect",()=>{NET.ok=true;c.subscribe([T,T+"/p"]);ping();netUI();setTimeout(()=>{if(NET&&NET.fresh){NET.fresh=false;push()}},1800)});
+  c.on("connect",()=>{NET.ok=true;c.subscribe([T,T+"/p",T+"/m/0",T+"/m/1"]);ping();netUI();pubLive();setTimeout(()=>{if(NET&&NET.fresh){NET.fresh=false;push()}},1800)});
   c.on("close",()=>{if(NET){NET.ok=false;netUI("Sem ligação. A tentar outra vez…")}});
   c.on("error",()=>{});
   c.on("message",(t,buf)=>{
     let m;try{m=JSON.parse(buf.toString())}catch(e){return}
     if(!m||m.id===MYID)return;
+    if(t.startsWith(T+"/m/")){LIVE[+t.slice(-1)]=m;if(S.v==="M")renderM();return}
     if(t===T+"/p"){const first=Date.now()-peerSeen>20000;peerSeen=Date.now();peerMe=m.me;netUI();if(first)ping();return}
     if(m.S&&m.S.R&&(NET.fresh||(m.S.ver|0)>(S.ver|0))){NET.fresh=false;adopt(m.S)}
   });
